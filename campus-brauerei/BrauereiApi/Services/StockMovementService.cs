@@ -46,9 +46,8 @@ public class StockMovementService : IStockMovementService
         
         item.Lagerbestand = newStock;
         _context.BeerArticles.Update(item);
-        _context.SaveChanges();
+        await _context.SaveChangesAsync();
         return MovementStatus.Success;
-        
     }
 
     public async Task<MovementStatus> IssueStock(int id, int amount)
@@ -73,9 +72,13 @@ public class StockMovementService : IStockMovementService
             Console.WriteLine("Articles cannot be issued. There are not enough articles in stock.");
             return MovementStatus.InsufficientStock;
         }
-        else if (newStock < _options.MinPerArticle)
+
+        // Mindestbestand des Artikels hat Vorrang; ist keiner gesetzt (0), gilt der globale Wert aus appsettings.json
+        int minStock = item.Mindestbestand > 0 ? item.Mindestbestand : _options.MinPerArticle;
+
+        if (newStock < minStock)
         {
-            Console.WriteLine("Warning: Stock for current article is less than the minimum stock per article.");
+            Console.WriteLine($"Warning: Stock for article {item.Id} ({newStock}) is less than the minimum stock ({minStock}).");
             // Trigger production call for reproducing/ordering article (out of our scope)
             Console.WriteLine("Trigger production for reproduction.");
         }
