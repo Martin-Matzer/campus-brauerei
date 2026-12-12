@@ -103,40 +103,39 @@ namespace BrauereiApi.Controllers
             return NoContent();
         }
         
-        // POST: api/inventory/receive-stock/id/amount
+        // POST: api/inventory/receive-stock/{id}  (Body: Menge als Zahl, z.B. 100)
         // Lagerstand einbuchen
         [HttpPost("receive-stock/{id:int}")]
-
-        public async Task<IActionResult> ReceiveStock([FromHeader] int id, [FromBody] int amount)
+        public async Task<IActionResult> ReceiveStock([FromRoute] int id, [FromBody] int amount)
         {
             var result = await _stockMovementService.ReceiveStock(id, amount);
             
             return result switch
             {
                 MovementStatus.NotFound          => NotFound(),
-                MovementStatus.ExceedsMaximum => Conflict("Bestand überschreitet maximalen Bestand."),
+                MovementStatus.ExceedsMaximum    => Conflict("Bestand überschreitet maximalen Bestand."),
                 MovementStatus.InsufficientStock => Conflict("Nicht genügend Bestand vorhanden."),
                 MovementStatus.Success           => Ok(),
-                MovementStatus.BadRequest       => BadRequest("Amount must be > 0")
+                MovementStatus.BadRequest        => BadRequest("Menge muss größer als 0 sein."),
+                _                                => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
         
-        // POST: api/inventory/issue-stock/id/amount
+        // POST: api/inventory/issue-stock/{id}  (Body: Menge als Zahl, z.B. 100)
         // Lagerstand ausbuchen
         [HttpPost("issue-stock/{id:int}")]
-
-        public async Task<IActionResult> IssueStock([FromHeader] int id, [FromBody] int amount)
+        public async Task<IActionResult> IssueStock([FromRoute] int id, [FromBody] int amount)
         {
             var result = await _stockMovementService.IssueStock(id, amount);
             
             return result switch
             {
                 MovementStatus.NotFound          => NotFound(),
-                MovementStatus.ExceedsMaximum => Conflict("Bestand überschreitet maximalen Bestand."),
+                MovementStatus.ExceedsMaximum    => Conflict("Bestand überschreitet maximalen Bestand."),
                 MovementStatus.InsufficientStock => Conflict("Nicht genügend Bestand vorhanden."),
                 MovementStatus.Success           => Ok(),
-                MovementStatus.BadRequest       => BadRequest("Amount must be > 0")
-
+                MovementStatus.BadRequest        => BadRequest("Menge muss größer als 0 sein."),
+                _                                => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
     }
