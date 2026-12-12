@@ -1,6 +1,7 @@
 using BrauereiApi.Services;
 using BrauereiApi.Options;
 using BrauereiApi.Data;
+using BrauereiApi.API_Key_Implementation;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -31,7 +32,11 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseMiddleware<ApiKeyMiddleware>();
+
+// Für Punkt 8: API Key für /api/admin aufrufe
+app.UseWhen(
+    ctx => ctx.Request.Path.StartsWithSegments("/api/admin"),
+    branch => branch.UseMiddleware<ApiKeyMiddleware>());
 
 // Für Punkt 2: Controller-Routen aktivieren
 app.MapControllers();
