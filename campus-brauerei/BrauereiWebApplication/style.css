@@ -284,7 +284,10 @@ nav a.active {
 .table-header {
     display: grid;
     font-size: 0.9rem;
-    grid-template-columns: 2fr 1.3fr 1fr;
+    grid-template-columns: 2fr;   
+    grid-auto-flow: column;       
+    grid-auto-columns: 1fr;      
+    gap: 20px; 
 
     padding: 25px 40px;
 
@@ -297,7 +300,10 @@ nav a.active {
 
 .table-row {
     display: grid;
-    grid-template-columns: 2fr 1.3fr 1fr;
+    grid-template-columns: 2fr;   
+    grid-auto-flow: column;       
+    grid-auto-columns: 1fr;      
+    gap: 20px; 
 
     align-items: center;
 
