@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
     setupAddArticleDialog();
 
     if (document.getElementById("inventoryTable")) {
-        loadItems();
+        loadArticles();
     }
 });
 
@@ -62,8 +62,116 @@ function setupAddArticleDialog() {
             form.reset();
             dialog.close();
             loadArticles(); // Tabelle neu laden, damit der neue Artikel erscheint
-        } catch {
+        } catch (error) {
+            console.error(error); // genaue Ursache in der Konsole (F12)
             errorText.textContent = "API nicht erreichbar.";
         }
     });
+}
+
+
+//Artikel laden und in der Tabelle anzeigen
+async function loadArticles() {
+    const table = document.getElementById("inventoryTable");
+
+    // Welche Spalten die Seite hat, steht im data-view-Attribut der Tabelle
+    // (kein Attribut = Dashboard)
+    const view = table.dataset.view || "dashboard";
+    const rowBuilders = {
+        dashboard: createDashboardRow,
+        stock: createStockRow,
+        articles: createArticleRow
+    };
+    const createRow = rowBuilders[view];
+
+    try {
+        const response = await fetch(`${API_BASE}/api/inventory`);
+
+        if (!response.ok) {
+            throw new Error(`API antwortet mit Status ${response.status}`);
+        }
+
+        const articles = await response.json();
+
+        table.innerHTML = articles.map(createRow).join("");
+
+        const count = document.getElementById("articleCount");
+        if (count) {
+            count.textContent = `${articles.length} Artikel werden angezeigt`;
+        }
+    } catch (error) {
+        console.error(error);
+        table.innerHTML = `<p style="padding: 30px 40px">Artikel konnten nicht geladen werden. Läuft die API?</p>`;
+    }
+}
+
+// --- Hilfsfunktionen für die Zeilen ---
+
+function isLow(a) {
+    return a.lagerbestand < a.mindestbestand;
+}
+
+function productCell(a) {
+    return `
+        <div class="product">
+            <div class="product-icon">🍺</div>
+            <div>
+                <h3>${a.name}</h3>
+                <p>${a.flaschengroesse} l · Nr. ${a.id}</p>
+            </div>
+        </div>`;
+}
+
+function stockCell(a) {
+    // Balken: voll (100 %) ab dem doppelten Mindestbestand
+    const target = Math.max(a.mindestbestand * 2, 1);
+    const percent = Math.min(100, Math.round(a.lagerbestand / target * 100));
+
+    return `
+        <div>
+            <strong>${a.lagerbestand}</strong>
+            <div class="progress">
+                <div class="progress-fill ${isLow(a) ? "warning" : ""}" style="width: ${percent}%"></div>
+            </div>
+        </div>`;
+}
+
+function statusCell(a) {
+    return `
+        <div class="status ${isLow(a) ? "low" : "good"}">
+            <span>${isLow(a) ? "Nachbestellen" : "Auf Lager"}</span>
+        </div>`;
+}
+
+// Dashboard (index.html): ARTIKEL | BESTAND | STATUS
+function createDashboardRow(a) {
+    return `
+        <div class="table-row">
+            ${productCell(a)}
+            ${stockCell(a)}
+            ${statusCell(a)}
+        </div>`;
+}
+
+// Bestandsübersicht (lager.html): ARTIKEL | BESTAND | MINDESTBESTAND | STATUS
+function createStockRow(a) {
+    return `
+        <div class="table-row">
+            ${productCell(a)}
+            ${stockCell(a)}
+            <div>${a.mindestbestand}</div>
+            ${statusCell(a)}
+        </div>`;
+}
+
+// Artikelübersicht (artikel.html): NAME | ID | LAGERBESTAND | MINDESTBESTAND | FLASCHENGRÖSSE
+function createArticleRow(a) {
+    return `
+        <div class="table-row">
+            <div><strong>${a.name}</strong></div>
+            <div>${a.id}</div>
+            <div>${a.lagerbestand}</div>
+            <div>${a.mindestbestand}</div>
+            <div>${a.flaschengroesse} l</div>
+        </div>`;
 }
