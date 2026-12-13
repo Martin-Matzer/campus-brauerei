@@ -4,6 +4,7 @@ const API_BASE = "http://localhost:5084";
 document.addEventListener("DOMContentLoaded", () => {
     showDate();
     setupAddArticleDialog();
+    setupReceiveStockDialog();
 
     if (document.getElementById("inventoryTable")) {
         loadArticles();
@@ -69,6 +70,71 @@ function setupAddArticleDialog() {
     });
 }
 
+
+//Bestand einbuchen
+function setupReceiveStockDialog() {
+    const dialog = document.getElementById("receiveStockDialog");
+    if (!dialog) return; // Seite ohne Dialog -> nichts tun
+
+    const form = document.getElementById("receiveStockForm");
+    const select = document.getElementById("receiveArticleSelect");
+    const errorText = document.getElementById("receiveError");
+
+    // Öffnen: zuerst die aktuelle Artikelliste ins Dropdown laden
+    document.getElementById("btnReceiveStock")
+        .addEventListener("click", async () => {
+            errorText.textContent = "";
+            await fillArticleSelect(select);
+            dialog.showModal();
+        });
+
+    document.getElementById("btnReceiveCancel")
+        .addEventListener("click", () => dialog.close());
+
+    // Absenden
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        errorText.textContent = "";
+
+        const formData = new FormData(form);
+        const articleId = formData.get("articleId");
+        const amount = Number(formData.get("amount"));
+
+        try {
+            const response = await fetch(`${API_BASE}/api/inventory/receive-stock/${articleId}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(amount) // Body ist nur die Zahl, z. B. 100
+            });
+
+            if (!response.ok) {
+                // Die API schickt bei 400/409 einen erklärenden Text mit
+                const message = await response.text();
+                errorText.textContent = message || `Einbuchen fehlgeschlagen (Status ${response.status}).`;
+                return;
+            }
+
+            form.reset();
+            dialog.close();
+            loadArticles(); // Tabelle mit neuem Bestand neu laden
+        } catch (error) {
+            console.error(error);
+            errorText.textContent = "API nicht erreichbar.";
+        }
+    });
+}
+
+// Füllt ein <select> mit allen Artikeln aus der API
+async function fillArticleSelect(select) {
+    const response = await fetch(`${API_BASE}/api/inventory`);
+    const articles = await response.json();
+
+    select.innerHTML =
+        `<option value="">Bitte wählen …</option>` +
+        articles.map(a =>
+            `<option value="${a.id}">${a.name} (${a.flaschengroesse} l)</option>`
+        ).join("");
+}
 
 //Artikel laden und in der Tabelle anzeigen
 async function loadArticles() {
