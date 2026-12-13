@@ -4,7 +4,7 @@ const API_BASE = "http://localhost:5084";
 document.addEventListener("DOMContentLoaded", () => {
     showDate();
     setupAddArticleDialog();
-    setupReceiveStockDialog();
+    setupStockDialog();
 
     if (document.getElementById("inventoryTable")) {
         loadArticles();
@@ -71,27 +71,41 @@ function setupAddArticleDialog() {
 }
 
 
-//Bestand einbuchen
-function setupReceiveStockDialog() {
-    const dialog = document.getElementById("receiveStockDialog");
+//Bestand ein- und ausbuchen (ein Dialog für beide Aktionen)
+const STOCK_MODES = {
+    receive: { title: "Bestand einbuchen", button: "Einbuchen", endpoint: "receive-stock" },
+    issue:   { title: "Bestand ausbuchen", button: "Ausbuchen", endpoint: "issue-stock" }
+};
+
+function setupStockDialog() {
+    const dialog = document.getElementById("stockDialog");
     if (!dialog) return; // Seite ohne Dialog -> nichts tun
 
-    const form = document.getElementById("receiveStockForm");
-    const select = document.getElementById("receiveArticleSelect");
-    const errorText = document.getElementById("receiveError");
+    const form = document.getElementById("stockForm");
+    const select = document.getElementById("stockArticleSelect");
+    const errorText = document.getElementById("stockError");
+    let currentMode = STOCK_MODES.receive; // merkt sich, welcher Button geklickt wurde
 
-    // Öffnen: zuerst die aktuelle Artikelliste ins Dropdown laden
+    // Öffnet den Dialog im gewünschten Modus
+    async function openDialog(mode) {
+        currentMode = mode;
+        document.getElementById("stockDialogTitle").textContent = mode.title;
+        document.getElementById("btnStockSubmit").textContent = mode.button;
+        errorText.textContent = "";
+        form.reset();
+
+        await fillArticleSelect(select);
+        dialog.showModal();
+    }
+
     document.getElementById("btnReceiveStock")
-        .addEventListener("click", async () => {
-            errorText.textContent = "";
-            await fillArticleSelect(select);
-            dialog.showModal();
-        });
-
-    document.getElementById("btnReceiveCancel")
+        .addEventListener("click", () => openDialog(STOCK_MODES.receive));
+    document.getElementById("btnIssueStock")
+        .addEventListener("click", () => openDialog(STOCK_MODES.issue));
+    document.getElementById("btnStockCancel")
         .addEventListener("click", () => dialog.close());
 
-    // Absenden
+    // Absenden: Endpunkt hängt vom aktuellen Modus ab
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
         errorText.textContent = "";
@@ -101,7 +115,7 @@ function setupReceiveStockDialog() {
         const amount = Number(formData.get("amount"));
 
         try {
-            const response = await fetch(`${API_BASE}/api/inventory/receive-stock/${articleId}`, {
+            const response = await fetch(`${API_BASE}/api/inventory/${currentMode.endpoint}/${articleId}`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(amount) // Body ist nur die Zahl, z. B. 100
@@ -110,7 +124,7 @@ function setupReceiveStockDialog() {
             if (!response.ok) {
                 // Die API schickt bei 400/409 einen erklärenden Text mit
                 const message = await response.text();
-                errorText.textContent = message || `Einbuchen fehlgeschlagen (Status ${response.status}).`;
+                errorText.textContent = message || `${currentMode.button} fehlgeschlagen (Status ${response.status}).`;
                 return;
             }
 
