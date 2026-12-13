@@ -148,19 +148,27 @@ nav a.active {
     );
 
     color: white;
-
     border: none;
-
     padding: 20px 35px;
-
     border-radius: 18px;
-
     cursor: pointer;
-
     font-size: 1.1rem;
-
     box-shadow:
         0 15px 35px rgba(192,38,211,.25);
+}
+
+.btn-secondary {
+    background: white;
+    color: var(--text);
+    border: 1px solid #e7e3eb;
+    padding: 20px 35px;
+    border-radius: 18px;
+    cursor: pointer;
+    font-size: 1.1rem;
+}
+
+.btn-secondary:hover {
+    background: var(--background);
 }
 
 .stats {
@@ -378,4 +386,48 @@ nav a.active {
 .status.low {
     background: #fff1d6;
     color: #d17b00;
+}
+
+/* Am Ende von style.css einfügen */
+
+dialog {
+    margin: auto;
+    border: none;
+    border-radius: 20px;
+    padding: 40px;
+    width: 420px;
+}
+
+dialog::backdrop {
+    background: rgba(29, 24, 48, 0.5); /* abgedunkelter Hintergrund */
+}
+
+dialog form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+dialog label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--muted);
+}
+
+dialog input {
+    padding: 12px;
+    border: 1px solid #e0dce5;
+    border-radius: 10px;
+    font-size: 1rem;
+}
+
+.dialog-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.form-fehler {
+    color: #d14343;
 }
