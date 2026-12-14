@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
     setupArticleDialog();
     setupDeleteDialog();
     setupStockDialog();
+    setupSearch();
 
     if (document.getElementById("inventoryTable")) {
         loadArticles();
@@ -242,7 +243,30 @@ async function fillArticleSelect(select) {
 }
 
 //Artikel laden und in der Tabelle anzeigen
+let allArticles = []; // zuletzt von der API geladene Artikel (Basis für die Suche)
+
 async function loadArticles() {
+    const table = document.getElementById("inventoryTable");
+
+    try {
+        const response = await fetch(`${API_BASE}/api/inventory`);
+
+        if (!response.ok) {
+            throw new Error(`API antwortet mit Status ${response.status}`);
+        }
+
+        allArticles = await response.json();
+
+        updateStats(allArticles); // Kennzahlen immer über ALLE Artikel, nicht nur die gefilterten
+        renderTable();
+    } catch (error) {
+        console.error(error);
+        table.innerHTML = `<p style="padding: 30px 40px">Artikel konnten nicht geladen werden. Läuft die API?</p>`;
+    }
+}
+
+// Zeichnet die Tabelle neu – berücksichtigt dabei den Suchbegriff
+function renderTable() {
     const table = document.getElementById("inventoryTable");
 
     // Welche Spalten die Seite hat, steht im data-view-Attribut der Tabelle
@@ -255,26 +279,31 @@ async function loadArticles() {
     };
     const createRow = rowBuilders[view];
 
-    try {
-        const response = await fetch(`${API_BASE}/api/inventory`);
+    // Suchbegriff lesen (gibt es nur im Dashboard), klein schreiben, Leerzeichen entfernen
+    const searchInput = document.getElementById("searchInput");
+    const term = searchInput ? searchInput.value.trim().toLowerCase() : "";
 
-        if (!response.ok) {
-            throw new Error(`API antwortet mit Status ${response.status}`);
-        }
+    // Nur Artikel behalten, deren Name den Suchbegriff enthält
+    const visible = allArticles.filter(a => a.name.toLowerCase().includes(term));
 
-        const articles = await response.json();
+    table.innerHTML = visible.length > 0
+        ? visible.map(createRow).join("")
+        : `<p style="padding: 30px 40px">Keine Artikel gefunden.</p>`;
 
-        table.innerHTML = articles.map(createRow).join("");
-        updateStats(articles); // Kennzahlen-Karten im Dashboard aktualisieren
-
-        const count = document.getElementById("articleCount");
-        if (count) {
-            count.textContent = `${articles.length} Artikel werden angezeigt`;
-        }
-    } catch (error) {
-        console.error(error);
-        table.innerHTML = `<p style="padding: 30px 40px">Artikel konnten nicht geladen werden. Läuft die API?</p>`;
+    const count = document.getElementById("articleCount");
+    if (count) {
+        count.textContent = term
+            ? `${visible.length} von ${allArticles.length} Artikeln werden angezeigt`
+            : `${allArticles.length} Artikel werden angezeigt`;
     }
+}
+
+//Suche: bei jeder Eingabe die Tabelle neu filtern (ohne neuen API-Aufruf)
+function setupSearch() {
+    const searchInput = document.getElementById("searchInput");
+    if (!searchInput) return; // nur im Dashboard vorhanden
+
+    searchInput.addEventListener("input", renderTable);
 }
 
 //Kennzahlen für die Karten im Dashboard berechnen

@@ -272,25 +272,9 @@ nav a.active {
     outline: none;
 }
 
-.filter-btn {
-    border: 1px solid #e7e3eb;
-    background: white;
-
-    padding: 0 30px;
-
-    border-radius: 20px;
-
-    font-size: 1.1rem;
-    cursor: pointer;
-}
-
 .table-header {
     display: grid;
     font-size: 0.9rem;
-    
-    /*grid-template-columns: 2fr;   
-    grid-auto-flow: column;       
-    grid-auto-columns: 1fr; */
 
     grid-template-columns: minmax(0, 2fr);
     grid-auto-columns: minmax(0, 1fr);  
@@ -308,12 +292,7 @@ nav a.active {
 }
 
 .table-row {
-    display: grid;
-    
-    /*grid-template-columns: 2fr;   
-    grid-auto-flow: column;       
-    grid-auto-columns: 1fr; */
-    
+    display: grid;    
     grid-template-columns: minmax(0, 2fr);
     grid-auto-columns: minmax(0, 1fr); 
     grid-auto-flow: column;   
@@ -435,6 +414,8 @@ dialog input {
     gap: 12px;
 }
 
+.stock-buttons { display: flex; gap: 16px; }
+
 .form-error {
     color: #d14343;
 }
@@ -454,10 +435,6 @@ dialog select {
     gap: 8px;
 }
 
-.row-actions {
-    display: flex;
-    gap: 8px;
-}
 
 .btn-icon {
     width: 40px;
