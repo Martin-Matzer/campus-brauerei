@@ -62,10 +62,6 @@
                     <p>Hier ist der aktuelle Stand deiner Brauerei.</p>
                 </div>
 
-                <!--
-                <button class="btn-primary">+ Artikel hinzufügen</button>
-                -->
-
             </section>
 
             <section class="stats">
@@ -83,9 +79,10 @@
                         </svg>
                     </div>
 
-                    <h3>Artikel gesamt</h3>
-
-                    <span class="number">453</span>
+                    <div>
+                        <h3>Artikel gesamt</h3>
+                        <span class="number" id="statTotalArticles">–</span>
+                    </div>
                 </div>
 
                 <div class="card">
@@ -102,28 +99,10 @@
                         </svg>
                     </div>
 
-                    <h3>Flaschen auf Lager</h3>
-
-                    <span class="number">432</span>
-                </div>
-
-                <div class="card">
-                    <div class="icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                            class="lucide lucide-barrel preview-icon">
-                            <path d="M10 3a41 41 0 000 18" />
-                            <path d="M14 3a41 41 0 010 18" />
-                            <path
-                                d="M16.997 21a2 2 0 001.68-.92 15.25 15.25 0 000-16.16 2 2 0 00-1.68-.92h-10a2 2 0 00-1.681.92 15.25 15.25 0 000 16.16 2 2 0 001.681.92z" />
-                            <path d="M3.54 16h16.914" />
-                            <path d="M3.54 8h16.914" />
-                        </svg>
+                    <div>
+                        <h3>Flaschen auf Lager</h3>
+                        <span class="number" id="statBottles">–</span>
                     </div>
-
-                    <h3>Fässer auf Lager</h3>
-
-                    <span class="number">21</span>
                 </div>
 
                 <div class="card">
@@ -136,9 +115,10 @@
                         </svg>
                     </div>
 
-                    <h3>Niedriger Bestand</h3>
-
-                    <span class="number">2</span>
+                    <div>
+                        <h3>Niedriger Bestand</h3>
+                        <span class="number" id="statLowStock">–</span>
+                    </div>
                 </div>
 
             </section>
@@ -153,7 +133,12 @@
 
                     <div class="inventory-actions">
                         <div class="search-box">
-                            <span>🔍</span>
+                            <span>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" 
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search preview-icon">
+                                    <path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>
+                                </svg>
+                            </span>
                             <input type="text" id="searchInput" placeholder="Artikel suchen...">
                         </div>
 

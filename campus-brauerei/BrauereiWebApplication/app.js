@@ -174,6 +174,7 @@ async function loadArticles() {
         const articles = await response.json();
 
         table.innerHTML = articles.map(createRow).join("");
+        updateStats(articles); // Kennzahlen-Karten im Dashboard aktualisieren
 
         const count = document.getElementById("articleCount");
         if (count) {
@@ -185,6 +186,22 @@ async function loadArticles() {
     }
 }
 
+//Kennzahlen für die Karten im Dashboard berechnen
+function updateStats(articles) {
+    const total = document.getElementById("statTotalArticles");
+    if (!total) return; // nur im Dashboard vorhanden
+
+    // Summe aller Lagerbestände = Flaschen auf Lager
+    const bottles = articles.reduce((sum, a) => sum + a.lagerbestand, 0);
+
+    // Artikel, deren Bestand unter dem Mindestbestand liegt
+    const lowStock = articles.filter(isLow).length;
+
+    total.textContent = articles.length;
+    document.getElementById("statBottles").textContent = bottles.toLocaleString("de-DE");
+    document.getElementById("statLowStock").textContent = lowStock;
+}
+
 // --- Hilfsfunktionen für die Zeilen ---
 
 function isLow(a) {
@@ -194,7 +211,10 @@ function isLow(a) {
 function productCell(a) {
     return `
         <div class="product">
-            <div class="product-icon">🍺</div>
+            <div class="product-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bottle-wine preview-icon">
+            <path d="M10 3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a6 6 0 0 0 1.2 3.6l.6.8A6 6 0 0 1 17 13v8a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-8a6 6 0 0 1 1.2-3.6l.6-.8A6 6 0 0 0 10 5z"/><path d="M17 13h-4a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h4"/></svg>
+            </div>
             <div>
                 <h3>${a.name}</h3>
                 <p>${a.flaschengroesse} l · Nr. ${a.id}</p>
@@ -238,7 +258,7 @@ function createStockRow(a) {
     return `
         <div class="table-row">
             ${productCell(a)}
-            ${stockCell(a)}
+            <div>${a.lagerbestand}</div>
             <div>${a.mindestbestand}</div>
             ${statusCell(a)}
         </div>`;
