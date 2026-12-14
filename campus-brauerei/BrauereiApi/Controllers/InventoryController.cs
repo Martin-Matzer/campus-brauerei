@@ -3,9 +3,11 @@ using BrauereiApi.Models;
 using BrauereiApi.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Cors;
 
 namespace BrauereiApi.Controllers
 {
+    [EnableCors("WebApp")] // CORS für den Zugriff von der Web-App
     [ApiController]
     [Route("api/inventory")]
     public class InventoryController : ControllerBase

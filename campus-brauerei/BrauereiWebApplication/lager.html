@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Campus Brauerei – Lagerverwaltung">
+    <title>Campus Brauerei | Lagerverwaltung</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+
+<body>
+    <div class="layout">
+
+        <aside class="sidebar">
+            
+            <div class="logo">
+                <div class="logo-icon">                    
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="lucide lucide-beer preview-icon">
+                        <path d="M17 11h1a3 3 0 0 1 0 6h-1" />
+                        <path d="M9 12v6" />
+                        <path d="M13 12v6" />
+                        <path
+                            d="M14 7.5c-1 0-1.44.5-3 .5s-2-.5-3-.5-1.72.5-2.5.5a2.5 2.5 0 0 1 0-5c.78 0 1.57.5 2.5.5S9.44 2 11 2s2 1.5 3 1.5 1.72-.5 2.5-.5a2.5 2.5 0 0 1 0 5c-.78 0-1.5-.5-2.5-.5Z" />
+                        <path d="M5 8v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8" />
+                    </svg>
+                </div>
+
+                <div>
+                    <h3>Campus</h3>
+                    <span>Brauerei</span>
+                </div>
+            </div>
+
+            <nav>
+                <a href="index.html">Übersicht</a>
+                <a href="artikel.html">Artikel</a>
+                <a href="lager.html">Lager</a>
+            </nav>
+
+        </aside>
+
+
+
+        <main>
+            <header class="topbar">
+                <h2>Bestandsübersicht</h2>
+            </header>
+
+            <section class="hero">
+                <div class="stock-buttons">
+                    <button class="btn-primary" id="btnReceiveStock">+ Bestand einbuchen</button>
+                    <button class="btn-secondary" id="btnIssueStock">− Bestand ausbuchen</button>
+                </div>
+            </section>
+
+            <section class="inventory">
+                <div class="inventory-header">
+                    <div>
+                        <h2>Aktueller Lagerbestand</h2>
+                        <p id="articleCount">0 Artikel werden angezeigt</p>
+                    </div>
+                </div>
+
+                <div class="table-header">
+                    <span>ARTIKEL</span>
+                    <span>BESTAND</span>
+                    <span>MINDESTBESTAND</span>
+                    <span>STATUS</span>
+                </div>
+
+                <div id="inventoryTable" data-view="stock"></div>
+                <!-- Artikel werden hier angezeigt -->
+            </section>
+        </main>
+    </div>
+
+    <!-- Dialog: Bestand ein- oder ausbuchen
+         (POST /api/inventory/receive-stock/{id} bzw. /issue-stock/{id}) -->
+    <dialog id="stockDialog">
+        <form id="stockForm">
+            <h2 id="stockDialogTitle">Bestand einbuchen</h2>
+
+            <label>Artikel
+                <select name="articleId" id="stockArticleSelect" required>
+                    <option value="">Bitte wählen …</option>
+                </select>
+            </label>
+
+            <label>Menge (Flaschen)
+                <input type="number" name="amount" required min="1" step="1">
+            </label>
+
+            <p id="stockError" class="form-error"></p>
+
+            <div class="dialog-buttons">
+                <button type="button" id="btnStockCancel" class="btn-secondary">Abbrechen</button>
+                <button type="submit" id="btnStockSubmit" class="btn-primary">Einbuchen</button>
+            </div>
+        </form>
+    </dialog>
+</body>
+
+</html>
