@@ -3,7 +3,8 @@ const API_BASE = "http://localhost:5084";
 
 document.addEventListener("DOMContentLoaded", () => {
     showDate();
-    setupAddArticleDialog();
+    setupArticleDialog();
+    setupDeleteDialog();
     setupStockDialog();
 
     if (document.getElementById("inventoryTable")) {
@@ -21,39 +22,90 @@ function showDate() {
         .toUpperCase();
 }
 
-//Artikel hinzufügen
-function setupAddArticleDialog() {
-    const dialog = document.getElementById("addArticleDialog");
+//Artikel anlegen und bearbeiten (ein Dialog für beides)
+let editingId = null; // null = neuer Artikel, sonst die ID des bearbeiteten Artikels
+
+function setupArticleDialog() {
+    const dialog = document.getElementById("articleDialog");
     if (!dialog) return; // Seite ohne Dialog -> nichts tun
 
-    const form = document.getElementById("addArticleForm");
+    const form = document.getElementById("articleForm");
     const errorText = document.getElementById("formError");
 
-    // Öffnen und Schließen
+    // "+ Artikel hinzufügen" -> leeres Formular
     document.getElementById("btnAddArticle")
-        .addEventListener("click", () => dialog.showModal());
+        .addEventListener("click", () => {
+            editingId = null;
+            document.getElementById("articleDialogTitle").textContent = "Neuen Artikel anlegen";
+            form.reset();
+            errorText.textContent = "";
+            dialog.showModal();
+        });
+
     document.getElementById("btnCancel")
         .addEventListener("click", () => dialog.close());
 
-    // Absenden
+    // Klicks auf "Bearbeiten"/"Löschen" in der Tabelle abfangen.
+    // Die Zeilen werden dynamisch erzeugt, deshalb hängt der Listener an der Tabelle selbst
+    // (Event Delegation) und nicht an jedem einzelnen Button.
+    document.getElementById("inventoryTable")
+        .addEventListener("click", (event) => {
+            const button = event.target.closest("button[data-action]");
+            if (!button) return;
+
+            const id = button.dataset.id;
+            if (button.dataset.action === "edit") openEditDialog(id);
+            if (button.dataset.action === "delete") openDeleteDialog(id, button.dataset.name);
+        });
+
+    // "Bearbeiten" -> Artikel per GET /api/inventory/{id} laden und Formular vorbefüllen
+    async function openEditDialog(id) {
+        try {
+            const response = await fetch(`${API_BASE}/api/inventory/${id}`);
+            if (!response.ok) {
+                alert(`Artikel konnte nicht geladen werden (Status ${response.status}).`);
+                return;
+            }
+            const article = await response.json();
+
+            editingId = article.id;
+            document.getElementById("articleDialogTitle").textContent = "Artikel bearbeiten";
+            form.elements.name.value = article.name;
+            form.elements.mindestbestand.value = article.mindestbestand;
+            form.elements.flaschengroesse.value = article.flaschengroesse;
+            errorText.textContent = "";
+            dialog.showModal();
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    // Absenden: POST (neu) oder PUT (bearbeiten)
     form.addEventListener("submit", async (event) => {
         event.preventDefault(); // verhindert, dass der Browser die Seite neu lädt
         errorText.textContent = "";
 
-        // Felder über ihr name-Attribut auslesen; Zahlen umwandeln
         const formData = new FormData(form);
-        const newArticle = {
+        const article = {
             name: formData.get("name"),
             mindestbestand: Number(formData.get("mindestbestand")),
             flaschengroesse: Number(formData.get("flaschengroesse"))
         };
 
+        const isEdit = editingId !== null;
+        if (isEdit) {
+            article.id = editingId; // die API prüft, dass ID in URL und Body übereinstimmen
+        }
+
         try {
-            const response = await fetch(`${API_BASE}/api/inventory`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(newArticle)
-            });
+            const response = await fetch(
+                isEdit ? `${API_BASE}/api/inventory/${editingId}` : `${API_BASE}/api/inventory`,
+                {
+                    method: isEdit ? "PUT" : "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(article)
+                }
+            );
 
             if (!response.ok) {
                 errorText.textContent = `Speichern fehlgeschlagen (Status ${response.status}).`;
@@ -62,14 +114,53 @@ function setupAddArticleDialog() {
 
             form.reset();
             dialog.close();
-            loadArticles(); // Tabelle neu laden, damit der neue Artikel erscheint
+            loadArticles(); // Tabelle neu laden
         } catch (error) {
-            console.error(error); // genaue Ursache in der Konsole (F12)
+            console.error(error);
             errorText.textContent = "API nicht erreichbar.";
         }
     });
 }
 
+//Artikel löschen (mit Sicherheitsabfrage)
+let deletingId = null;
+
+function openDeleteDialog(id, name) {
+    deletingId = id;
+    document.getElementById("deleteText").textContent =
+        `Soll „${name}“ wirklich gelöscht werden? Das kann nicht rückgängig gemacht werden.`;
+    document.getElementById("deleteError").textContent = "";
+    document.getElementById("deleteDialog").showModal();
+}
+
+function setupDeleteDialog() {
+    const dialog = document.getElementById("deleteDialog");
+    if (!dialog) return;
+
+    document.getElementById("btnDeleteCancel")
+        .addEventListener("click", () => dialog.close());
+
+    document.getElementById("btnDeleteConfirm")
+        .addEventListener("click", async () => {
+            try {
+                const response = await fetch(`${API_BASE}/api/inventory/${deletingId}`, {
+                    method: "DELETE"
+                });
+
+                if (!response.ok) {
+                    document.getElementById("deleteError").textContent =
+                        `Löschen fehlgeschlagen (Status ${response.status}).`;
+                    return;
+                }
+
+                dialog.close();
+                loadArticles();
+            } catch (error) {
+                console.error(error);
+                document.getElementById("deleteError").textContent = "API nicht erreichbar.";
+            }
+        });
+}
 
 //Bestand ein- und ausbuchen (ein Dialog für beide Aktionen)
 const STOCK_MODES = {
@@ -212,8 +303,8 @@ function productCell(a) {
     return `
         <div class="product">
             <div class="product-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bottle-wine preview-icon">
-            <path d="M10 3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a6 6 0 0 0 1.2 3.6l.6.8A6 6 0 0 1 17 13v8a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-8a6 6 0 0 1 1.2-3.6l.6-.8A6 6 0 0 0 10 5z"/><path d="M17 13h-4a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h4"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bottle-wine preview-icon"><path d="M10 3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a6 6 0 0 0 1.2 3.6l.6.8A6 6 0 0 1 17 13v8a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-8a6 6 0 0 1 1.2-3.6l.6-.8A6 6 0 0 0 10 5z"/>
+            <path d="M17 13h-4a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h4"/></svg>
             </div>
             <div>
                 <h3>${a.name}</h3>
@@ -264,7 +355,7 @@ function createStockRow(a) {
         </div>`;
 }
 
-// Artikelübersicht (artikel.html): NAME | ID | LAGERBESTAND | MINDESTBESTAND | FLASCHENGRÖSSE
+// Artikelübersicht (artikel.html): NAME | ID | LAGERBESTAND | MINDESTBESTAND | FLASCHENGRÖSSE | AKTIONEN
 function createArticleRow(a) {
     return `
         <div class="table-row">
@@ -273,5 +364,26 @@ function createArticleRow(a) {
             <div>${a.lagerbestand}</div>
             <div>${a.mindestbestand}</div>
             <div>${a.flaschengroesse} l</div>
+            <div class="row-actions">
+                <button class="btn-icon" data-action="edit" data-id="${a.id}"
+                        title="Bearbeiten" aria-label="Bearbeiten">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>
+                        <path d="m15 5 4 4"/>
+                    </svg>
+                </button>
+                <button class="btn-icon btn-icon-danger" data-action="delete" data-id="${a.id}" data-name="${a.name}"
+                        title="Löschen" aria-label="Löschen">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 6h18"/>
+                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                        <line x1="10" x2="10" y1="11" y2="17"/>
+                        <line x1="14" x2="14" y1="11" y2="17"/>
+                    </svg>
+                </button>
+            </div>
         </div>`;
 }

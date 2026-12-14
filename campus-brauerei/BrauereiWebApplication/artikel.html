@@ -58,15 +58,17 @@
                 <div class="inventory-header">
                     <div>
                         <h2>Artikel</h2>
+                        <p id="articleCount">0 Artikel werden angezeigt</p>
                     </div>
                 </div>
 
                 <div class="table-header">
                     <span>NAME</span>
                     <span>ID</span>
-                    <span>LAGERBESTAND</span>
-                    <span>MINDESTBESTAND</span>
-                    <span>FLASCHENGRÖßE</span>
+                    <span>BESTAND</span>
+                    <span>MIN.BESTAND</span>
+                    <span>FLASCHENG.</span>
+                    <span>AKTIONEN</span>
                 </div>
 
                 <div id="inventoryTable" data-view="articles"></div>
@@ -76,10 +78,10 @@
 
     </div>
 
-    <!-- Dialog: neuen Artikel anlegen (POST /api/inventory) -->
-    <dialog id="addArticleDialog">
-        <form id="addArticleForm">
-            <h2>Neuen Artikel anlegen</h2>
+    <!-- Dialog: Artikel anlegen (POST /api/inventory) oder bearbeiten (PUT /api/inventory/{id}) -->
+    <dialog id="articleDialog">
+        <form id="articleForm">
+            <h2 id="articleDialogTitle">Neuen Artikel anlegen</h2>
 
             <label>Name
                 <input type="text" name="name" required maxlength="100">
@@ -102,38 +104,18 @@
         </form>
     </dialog>
 
+    <!-- Dialog: Sicherheitsabfrage vor dem Löschen (DELETE /api/inventory/{id}) -->
+    <dialog id="deleteDialog">
+        <h2>Artikel löschen?</h2>
+        <p id="deleteText" class="dialog-text"></p>
+        <p id="deleteError" class="form-error"></p>
+
+        <div class="dialog-buttons">
+            <button type="button" class="btn-secondary" id="btnDeleteCancel">Abbrechen</button>
+            <button type="button" class="btn-danger" id="btnDeleteConfirm">Löschen</button>
+        </div>
+    </dialog>
+
 </body>
 
 </html>
-
-
-<!--
-<body>
-    <header>
-        <h1>Campus Brauerei</h1>
-    </header>
-    <main>
-        <section>
-            <h2>Artikelübersicht</h2>
-            <a href="index.html" class="button">Zurück</a>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Artikelnummer</th>
-                        <th>Bezeichnung</th>
-                        <th>Menge</th>
-                        <th>Preis</th>
-                    </tr>
-                </thead>
-                <tbody id="artikelTabelle">
-                    <!-- Artikel werden hier dynamisch eingefügt 
-                </tbody>
-            </table>
-        </section>
-    </main>
-    <footer>
-        <p>&copy; 2024 Campus Brauerei. Alle Rechte vorbehalten.</p>
-    </footer>
-</body>
-</html>
---> 

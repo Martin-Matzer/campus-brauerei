@@ -287,9 +287,15 @@ nav a.active {
 .table-header {
     display: grid;
     font-size: 0.9rem;
-    grid-template-columns: 2fr;   
+    
+    /*grid-template-columns: 2fr;   
     grid-auto-flow: column;       
-    grid-auto-columns: 1fr;      
+    grid-auto-columns: 1fr; */
+
+    grid-template-columns: minmax(0, 2fr);
+    grid-auto-columns: minmax(0, 1fr);  
+    grid-auto-flow: column; 
+    
     gap: 20px; 
 
     padding: 25px 40px;
@@ -303,9 +309,15 @@ nav a.active {
 
 .table-row {
     display: grid;
-    grid-template-columns: 2fr;   
+    
+    /*grid-template-columns: 2fr;   
     grid-auto-flow: column;       
-    grid-auto-columns: 1fr;      
+    grid-auto-columns: 1fr; */
+    
+    grid-template-columns: minmax(0, 2fr);
+    grid-auto-columns: minmax(0, 1fr); 
+    grid-auto-flow: column;   
+    
     gap: 20px; 
 
     align-items: center;
@@ -348,7 +360,8 @@ nav a.active {
 .progress {
     margin-top: 12px;
 
-    width: 300px;
+    width: 100%;       
+    max-width: 300px; 
     height: 12px;
 
     background: #ece8ef;
@@ -373,17 +386,16 @@ nav a.active {
     font-weight: 600;
 }
 
-.status.good {
+.status.good span{
     background: #dff4ea;
     color: #13795b;
 }
 
-.status.low {
+.status.low span {
     background: #fff1d6;
     color: #d17b00;
 }
 
-/* Am Ende von style.css einfügen */
 
 dialog {
     margin: auto;
@@ -434,4 +446,65 @@ dialog select {
     border-radius: 10px;
     font-size: 1rem;
     background: white;
+}
+
+/* Buttons in der Tabellenzeile */
+.row-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.row-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-icon {
+    width: 40px;
+    height: 40px;
+
+    display: grid;
+    place-items: center;
+
+    background: white;
+    color: var(--text);
+    border: 1px solid #e7e3eb;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.btn-icon:hover {
+    background: var(--background);
+    color: var(--primary);
+}
+
+.btn-icon-danger {
+    color: #d14343;
+    border-color: #f3c9c9;
+}
+
+.btn-icon-danger:hover {
+    background: #fdecec;
+    color: #b83232;
+}
+
+.btn-danger {
+    background: #d14343;
+    color: white;
+    border: none;
+    padding: 20px 35px;
+    border-radius: 18px;
+    cursor: pointer;
+    font-size: 1.1rem;
+}
+
+.btn-danger:hover {
+    background: #b83232;
+}
+
+
+/* Text im Lösch-Dialog */
+.dialog-text {
+    color: var(--muted);
+    margin: 12px 0 24px;
 }
